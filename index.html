@@ -91,9 +91,10 @@ select{font-size:13.5px;padding:5px 8px;border-radius:8px;border:1.5px solid #b3
 #startBtn{margin-top:10px;background:var(--ox2);color:var(--cream);border:2px solid var(--gold);border-radius:999px;padding:9px;font-size:15px;font-weight:800;cursor:pointer;width:100%}
 #quizGame{flex:1 1 auto;min-height:0;display:none;flex-direction:column}
 #hud{display:flex;gap:5px 7px;flex-wrap:wrap;align-items:center;font-weight:800;font-size:11.5px;color:var(--cream);padding:2px 2px 5px;white-space:nowrap}
-#msg{position:absolute;top:6px;left:50%;transform:translateX(-50%);z-index:5;background:rgba(74,20,32,.88);color:var(--gold);padding:3px 12px;border-radius:999px;font-weight:800;font-size:13px;pointer-events:none;white-space:nowrap;max-width:96%;overflow:hidden}
 #field{position:relative;flex:1 1 auto;min-height:0;background:linear-gradient(180deg,#fdf8ea,#f1e5c3);border:2px solid var(--gold);border-radius:10px;overflow:hidden}
-#falling{position:absolute;left:50%;transform:translateX(-50%);top:0;width:min(94%,430px);background:#fffdf4;border:2.5px solid var(--ox2);border-radius:10px;padding:8px 10px;text-align:center;font-weight:800;font-size:15.5px;box-shadow:0 4px 10px rgba(0,0,0,.3);line-height:1.5;color:var(--ink)}
+#falling{position:absolute;left:50%;transform:translateX(-50%);top:0;width:min(96%,440px);background:#fffdf4;border:2.5px solid var(--ox2);border-radius:10px;padding:8px 10px;text-align:center;font-weight:800;font-size:15.5px;box-shadow:0 4px 10px rgba(0,0,0,.3);line-height:1.5;color:var(--ink)}
+#falling.oneline{white-space:nowrap}
+#falling.oneline br{display:none}
 #choices{display:grid;grid-template-columns:1fr;gap:7px;padding-top:7px;flex:0 0 auto;height:34dvh}
 @media(min-width:760px){#choices{grid-template-columns:repeat(3,1fr);height:26dvh}}
 .choice{background:#fffdf4;border:2.5px solid #b39b45;border-radius:10px;padding:5px;cursor:pointer;overflow:hidden;display:flex;align-items:center;justify-content:center;min-height:0}
@@ -171,7 +172,7 @@ ul.uses{font-size:12.5px;line-height:1.55}
 </div>
 <div id="quizGame">
 <div id="hud"><span>スコア：<span id="score">0</span></span><span>コンボ：<span id="combo">0</span></span><span>ベスト：<span id="best">0</span></span><span>残り時間：<span id="timeLeft">―</span></span><button id="quitBtn" onclick="quitGame()">やめる</button></div>
-<div id="field"><div id="msg"></div><div id="falling" style="display:none"></div></div>
+<div id="field"><div id="falling" style="display:none"></div></div>
 <div id="choices"></div>
 </div>
 </section>
@@ -334,14 +335,17 @@ function makeQuestion(){
  var s=pool[Math.floor(Math.random()*pool.length)];
  var type=document.getElementById('qType').value;if(type==='mix')type=['A','B','C','D'][Math.floor(Math.random()*4)];
  var q={s:s,type:type};
- if(type==='A'){q.prompt=s.name+'の繰り返し単位の構造式は？';q.correct={html:structHTML(s.poly)};q.wrong=pickDistractors(s,function(x){return{html:structHTML(x.poly)};},q.correct.html);}
- else if(type==='B'){q.prompt=s.name+'の単量体（モノマー）は？';q.correct={html:structHTML(monoDesc(s))};q.wrong=pickDistractors(s,function(x){return{html:structHTML(monoDesc(x))};},q.correct.html);}
- else if(type==='C'){q.prompt='どの化合物を重合させると'+s.name+'ができる？';q.correct={html:structHTML(monoDesc(s))};q.wrong=pickDistractors(s,function(x){return{html:structHTML(monoDesc(x))};},q.correct.html);}
- else{q.prompt=s.name+'の重合の種類は？';var types=['付加重合','縮合重合','開環重合','付加縮合'];var main=s.type.indexOf('付加縮合')>=0?'付加縮合':(s.type.indexOf('開環')>=0?'開環重合':(s.type.indexOf('縮合')>=0?'縮合重合':'付加重合'));q.correct={text:main};q.wrong=shuffle(types.filter(function(t){return t!==main;})).slice(0,2).map(function(t){return{text:t};});}
+ if(type==='A'){q.seg1=s.name+'の';q.seg2='繰り返し単位の構造式';q.correct={html:structHTML(s.poly)};q.wrong=pickDistractors(s,function(x){return{html:structHTML(x.poly)};},q.correct.html);}
+ else if(type==='B'){q.seg1=s.name+'の';q.seg2='単量体（モノマー）';q.correct={html:structHTML(monoDesc(s))};q.wrong=pickDistractors(s,function(x){return{html:structHTML(monoDesc(x))};},q.correct.html);}
+ else if(type==='C'){q.seg1=s.name+'の';q.seg2='原料となる化合物';q.correct={html:structHTML(monoDesc(s))};q.wrong=pickDistractors(s,function(x){return{html:structHTML(monoDesc(x))};},q.correct.html);}
+ else{q.seg1=s.name+'の';q.seg2='重合の種類';var types=['付加重合','縮合重合','開環重合','付加縮合'];var main=s.type.indexOf('付加縮合')>=0?'付加縮合':(s.type.indexOf('開環')>=0?'開環重合':(s.type.indexOf('縮合')>=0?'縮合重合':'付加重合'));q.correct={text:main};q.wrong=shuffle(types.filter(function(t){return t!==main;})).slice(0,2).map(function(t){return{text:t};});}
+ q.prompt=q.seg1+q.seg2;
  return q;}
 function renderQuestion(){
  var q=makeQuestion();game.cur=q;game.answered=false;
- var f=document.getElementById('falling');f.style.display='block';f.style.top='0px';f.textContent=q.prompt;
+ var f=document.getElementById('falling');f.style.display='block';f.style.top='0px';
+ f.innerHTML='';var sp1=document.createElement('span');sp1.textContent=q.seg1;var brEl=document.createElement('br');var sp2=document.createElement('span');sp2.textContent=q.seg2;f.appendChild(sp1);f.appendChild(brEl);f.appendChild(sp2);
+ f.classList.add('oneline');if(f.scrollWidth>f.clientWidth+1)f.classList.remove('oneline');
  var choices=shuffle([q.correct].concat(q.wrong));
  var c=document.getElementById('choices');c.innerHTML='';
  choices.forEach(function(ch){var d=document.createElement('div');d.className='choice'+(ch.text?' txt':'');d.innerHTML=ch.text?ch.text:ch.html;d.onclick=function(){answer(ch===q.correct,d);};c.appendChild(d);});
@@ -350,16 +354,15 @@ function startFall(){cancelAnimationFrame(game.fall);var f=document.getElementBy
  function step(ts){if(!game.on||game.answered)return;if(!start)start=ts;var maxTop=Math.max(0,field.clientHeight-f.offsetHeight-4);var p=(ts-start)/dur;if(p>=1){f.style.top=maxTop+'px';miss();return;}f.style.top=(p*maxTop)+'px';game.fall=requestAnimationFrame(step);}game.fall=requestAnimationFrame(step);}
 function upd(){document.getElementById('score').textContent=game.score;document.getElementById('combo').textContent=game.combo;var best=0;try{best=parseInt(localStorage.getItem('polymerBest')||'0',10);}catch(e){}document.getElementById('best').textContent=best;}
 function answer(ok,el){if(!game.on||game.answered)return;game.answered=true;cancelAnimationFrame(game.fall);
- if(ok){game.combo++;game.score+=100+(game.combo-1)*10;el.classList.add('good');document.getElementById('msg').textContent='正解！ +'+(100+(game.combo-1)*10)+'点';}
- else{game.score-=50;game.combo=0;el.classList.add('bad');document.getElementById('msg').textContent='ちがうよ　50点マイナス、コンボ0に戻るよ';}
+ if(ok){game.combo++;game.score+=100+(game.combo-1)*10;el.classList.add('good');}
+ else{game.score-=50;game.combo=0;el.classList.add('bad');}
  saveBest();upd();setTimeout(function(){if(game.on)renderQuestion();},700);}
-function miss(){if(game.answered)return;game.answered=true;game.score-=50;game.combo=0;document.getElementById('msg').textContent='落ちちゃった　50点マイナス、コンボ0に戻るよ';saveBest();upd();setTimeout(function(){if(game.on)renderQuestion();},700);}
+function miss(){if(game.answered)return;game.answered=true;game.score-=50;game.combo=0;saveBest();upd();setTimeout(function(){if(game.on)renderQuestion();},700);}
 function saveBest(){try{var best=parseInt(localStorage.getItem('polymerBest')||'0',10);if(game.score>best)localStorage.setItem('polymerBest',String(game.score));}catch(e){}}
 function startGame(){document.getElementById('quizSetup').style.display='none';document.getElementById('quizGame').style.display='flex';game.on=true;game.score=0;game.combo=0;upd();clearInterval(game.timer);
  var t=qTimeVal;
- if(t>0){game.time=t;document.getElementById('timeLeft').textContent=t;game.timer=setInterval(function(){game.time--;document.getElementById('timeLeft').textContent=Math.max(0,game.time);if(game.time<=0){clearInterval(game.timer);game.on=false;cancelAnimationFrame(game.fall);document.getElementById('msg').textContent='時間切れ！最終スコアは'+game.score+'点だよ';document.getElementById('falling').style.display='none';document.getElementById('choices').innerHTML='';saveBest();upd();}},1000);}
+ if(t>0){game.time=t;document.getElementById('timeLeft').textContent=t;game.timer=setInterval(function(){game.time--;document.getElementById('timeLeft').textContent=Math.max(0,game.time);if(game.time<=0){clearInterval(game.timer);game.on=false;cancelAnimationFrame(game.fall);document.getElementById('falling').style.display='none';document.getElementById('choices').innerHTML='';saveBest();upd();}},1000);}
  else document.getElementById('timeLeft').textContent='―';
- document.getElementById('msg').textContent='スタート！1問ずつ落ちてくるよ';
  renderQuestion();}
 function quitGame(){game.on=false;clearInterval(game.timer);cancelAnimationFrame(game.fall);document.getElementById('quizGame').style.display='none';document.getElementById('quizSetup').style.display='flex';}
 upd();
