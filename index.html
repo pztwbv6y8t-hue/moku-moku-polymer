@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Moku-Moku Polymer 〜高分子化学〜</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;background:#f3e9d7;color:#2b2118;word-break:keep-all;overflow-wrap:anywhere;line-break:strict}
+header{background:linear-gradient(180deg,#7a5636,#5d3f24);color:#fff;padding:18px 14px;text-align:center}
+header h1{margin:0;font-size:26px;letter-spacing:.04em}
+header p{margin:6px 0 0;font-size:13px;opacity:.92}
+nav{display:flex;gap:8px;justify-content:center;padding:12px;flex-wrap:wrap}
+nav button,.btn{background:#fff;border:2px solid #7a5636;color:#5d3f24;border-radius:999px;padding:9px 18px;font-size:15px;font-weight:700;cursor:pointer}
+nav button.on{background:#5d3f24;color:#fff}
+main{max-width:1080px;margin:0 auto;padding:6px 12px 40px}
+.stagebar{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.stagebar button{background:#fff8ec;border:1.5px solid #a97c50;border-radius:8px;padding:7px 12px;font-size:13.5px;font-weight:700;cursor:pointer;color:#5d3f24}
+.stagebar button.on{background:#a97c50;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.card{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 8px rgba(60,40,20,.18);border:1px solid #e2d3b8}
+.card img.photo{width:100%;height:190px;object-fit:cover;display:block;background:#ddd}
+.card .body{padding:12px 14px 14px}
+.card h3{margin:0 0 6px;font-size:19px}
+.badge{display:inline-block;background:#eef5e6;border:1.5px solid #6a9a4f;color:#38601f;border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:700;margin:0 4px 6px 0}
+.badge.type{background:#e8f0fb;border-color:#5b7fb8;color:#274b7a}
+.card p{margin:5px 0;font-size:13.5px;line-height:1.65}
+.card .lbl{font-weight:700;color:#7a5636}
+.structbox{border:1.5px solid #cdbd9d;border-radius:10px;margin:8px 0;padding:6px;background:#fff}
+.structbox .cap{font-size:12.5px;font-weight:700;color:#7a5636;margin:2px 0 4px}
+.structbox svg{width:100%;height:auto;display:block}
+.pair{display:flex;gap:6px;align-items:center}
+.pair .plus{font-size:22px;font-weight:900;color:#7a5636}
+.pair>div{flex:1}
+.credit{font-size:11px;color:#8a7a63;margin-top:6px}
+.credit a{color:#8a7a63}
+.hidebtn{margin-top:6px;background:#f3e9d7;border:1.5px solid #a97c50;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer;color:#5d3f24}
+.hidden-struct .structbox{display:none}
+#quizArea{display:none}
+.panel{background:#fff;border-radius:14px;padding:14px;box-shadow:0 2px 8px rgba(60,40,20,.18);border:1px solid #e2d3b8}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+select{font-size:15px;padding:8px;border-radius:8px;border:1.5px solid #a97c50;background:#fff}
+#field{position:relative;height:300px;background:linear-gradient(180deg,#fdf6e3,#f7ead0);border:2px solid #cdbd9d;border-radius:12px;overflow:hidden;margin-top:10px}
+#falling{position:absolute;left:50%;transform:translateX(-50%);top:0;width:min(92%,430px);background:#fff;border:2.5px solid #7a5636;border-radius:12px;padding:10px 12px;text-align:center;font-weight:800;font-size:17px;box-shadow:0 4px 10px rgba(60,40,20,.25);line-height:1.5}
+#choices{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}
+@media(min-width:760px){#choices{grid-template-columns:repeat(3,1fr)}}
+.choice{background:#fff;border:2.5px solid #a97c50;border-radius:12px;padding:8px;cursor:pointer;min-height:120px}
+.choice:hover{border-color:#5d3f24}
+.choice svg{width:100%;height:auto;display:block}
+.choice .pair{flex-direction:column}
+.choice.txt{display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:800;text-align:center}
+.choice.good{border-color:#2e9e4f;background:#eafaf0}
+.choice.bad{border-color:#d23;background:#fdeeee}
+#hud{display:flex;gap:14px;flex-wrap:wrap;font-weight:800;font-size:16px}
+#msg{min-height:24px;font-weight:800;color:#5d3f24}
+.note{font-size:12.5px;color:#6b5a44;line-height:1.7}
+</style>
+</head>
+<body>
+<header>
+<h1>Moku-Moku Polymer</h1>
+<p>高校化学・高分子化学の暗記アプリ｜カラー図鑑と構造式クイズ</p>
+</header>
+<nav>
+<button id="navEnc" class="on" onclick="showMode('enc')">カラー図鑑・暗記カード</button>
+<button id="navQuiz" onclick="showMode('quiz')">Moku-Mokuクイズ</button>
+</nav>
+<main>
+<section id="encArea">
+<div class="stagebar" id="encStages"></div>
+<div class="grid" id="encGrid"></div>
+<p class="note">写真はすべてフリー写真（Wikimedia Commons）です。各カードに出典を明記しています。構造式は結合を線で描いた構造式で、原子の色分け（O＝赤、N＝青、Cl＝緑など）をしています。</p>
+</section>
+<section id="quizArea">
+<div class="panel">
+<div class="row">
+<label>ステージ <select id="qStage"></select></label>
+<label>出題タイプ <select id="qType">
+<option value="mix">ミックス</option>
+<option value="A">A 重合体の構造式</option>
+<option value="B">B 単量体（モノマー）</option>
+<option value="C">C 原料の化合物</option>
+<option value="D">D 重合の種類</option>
+</select></label>
+<label>制限時間 <select id="qTime">
+<option value="0">なし</option>
+<option value="30">30秒</option>
+<option value="40">40秒</option>
+<option value="50" selected>50秒</option>
+</select></label>
+<button class="btn" onclick="startGame()">スタート</button>
+</div>
+<div id="hud"><span>スコア：<span id="score">0</span></span><span>コンボ：<span id="combo">0</span></span><span>ベスト：<span id="best">0</span></span><span>残り時間：<span id="timeLeft">―</span></span></div>
+<div id="msg">ステージとタイプを選んでスタートしてね。問題は1問ずつ落ちてくるよ。</div>
+<div id="field"><div id="falling" style="display:none"></div></div>
+<div id="choices"></div>
+<p class="note">ルール：正解で100点＋コンボ×10点。ミスや落下ではゲームオーバーにはならず、50点マイナスでコンボが0に戻るだけだよ。選択肢の構造式は大きく表示されるよ。</p>
+</div>
+</section>
+</main>
+<script>
+"use strict";
+function T(x,y,s,z,f,a,w){return '<text x="'+x+'" y="'+y+'" font-size="'+(z||19)+'" fill="'+(f||'#1a1a1a')+'" text-anchor="'+(a||'middle')+'" font-weight="'+(w||700)+'" font-family="sans-serif">'+s+'</text>';}
+function L(x1,y1,x2,y2,w,c){return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+(c||'#333')+'" stroke-width="'+(w||2.6)+'" stroke-linecap="round"/>';}
+function B(x1,y1,x2,y2,o){if(!o||o===1)return L(x1,y1,x2,y2);var dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len;if(o===2)return L(x1+nx*3.6,y1+ny*3.6,x2+nx*3.6,y2+ny*3.6,2.4)+L(x1-nx*3.6,y1-ny*3.6,x2-nx*3.6,y2-ny*3.6,2.4);return [-4.6,0,4.6].map(function(s){return L(x1+nx*s,y1+ny*s,x2+nx*s,y2+ny*s,2.1);}).join('');}
+function SVG(inner,w,h){return '<svg viewBox="0 0 '+w+' '+h+'" xmlns="http://www.w3.org/2000/svg"><rect width="'+w+'" height="'+h+'" fill="#ffffff"/>'+inner+'</svg>';}
+function phenyl(cx,cy,r){var pts=[];for(var i=0;i<6;i++){var a=Math.PI/180*(60*i-90);pts.push((cx+r*Math.cos(a)).toFixed(1)+','+(cy+r*Math.sin(a)).toFixed(1));}return '<polygon points="'+pts.join(' ')+'" fill="none" stroke="#333" stroke-width="2.6"/><circle cx="'+cx+'" cy="'+cy+'" r="'+(r*0.55)+'" fill="none" stroke="#333" stroke-width="2.2"/>';}
+function brackets(s,x1,x2,y){return L(6,y,x1-14,y)+T(x1,y+11,'[',30)+s+T(x2,y+11,']',30)+T(x2+16,y+16,'n',15)+L(x2+8,y,318,y);}
+var C_O='#c62828',C_N='#1565c0',C_CL='#1a8f3c',C_F='#0097a7',C_SI='#7b1fa2';
+function rContent(x,y,r){
+ if(r==='H')return{s:T(x,y+20,'H'),h:y+30,right:x+16};
+ if(r==='CH3')return{s:T(x,y+20,'CH₃'),h:y+30,right:x+30};
+ if(r==='Cl')return{s:T(x,y+20,'Cl',20,C_CL),h:y+30,right:x+20};
+ if(r==='OH')return{s:T(x,y+20,'OH',20,C_O),h:y+30,right:x+22};
+ if(r==='CN')return{s:T(x,y+18,'C')+B(x,y+26,x,y+50,3)+T(x,y+70,'N',20,C_N),h:y+78,right:x+16};
+ if(r==='Ph')return{s:phenyl(x,y+32,26),h:y+64,right:x+30};
+ if(r==='OAc'){var s=T(x,y+16,'O',20,C_O)+B(x+13,y+8,x+44,y+8,1)+T(x+58,y+16,'C')+B(x+58,y-2,x+58,y-24,2)+T(x+58,y-30,'O',19,C_O)+B(x+70,y+8,x+98,y+8,1)+T(x+118,y+16,'CH₃');return{s:s,h:y+30,right:x+140};}
+ if(r==='COOMe'){var s2=T(x,y+18,'C')+B(x+10,y+2,x+30,y-12,2)+T(x+44,y-12,'O',19,C_O)+B(x+10,y+16,x+32,y+30,1)+T(x+46,y+40,'O',19,C_O)+B(x+60,y+32,x+84,y+32,1)+T(x+106,y+40,'CH₃');return{s:s2,h:y+48,right:x+132};}
+ return{s:'',h:y+20,right:x+16};
+}
+function vinylMono(r){var s=B(70,58,92,72,1)+B(70,104,92,90,1)+T(70,52,'H',17)+T(70,124,'H',17)+T(104,88,'C')+B(116,80,148,80,2)+T(160,88,'C')+B(160,70,160,48,1)+T(160,40,'H',17)+B(160,92,160,116,1);var rc=rContent(160,116,r);s+=rc.s;return SVG(s,340,Math.max(150,rc.h+12));}
+function vinylPoly(r){var s=L(4,80,24,80)+T(34,92,'[',30)+T(72,88,'CH₂')+B(72,68,72,48,1)+T(72,42,'H',16)+B(72,92,72,110,1)+T(72,128,'H',16)+B(90,80,116,80,1)+T(134,88,'CH')+B(134,68,134,48,1)+T(134,42,'H',16)+B(134,92,134,114,1);var rc=rContent(134,114,r);s+=rc.s;var bx=Math.max(178,rc.right+14);s+=L(150,80,bx-6,80)+T(bx,92,']',30)+T(bx+15,98,'n',15);return SVG(s,Math.max(340,bx+40),Math.max(150,rc.h+12));}
+function mmaMono(){var s=B(62,56,86,70,1)+B(62,106,86,92,1)+T(58,50,'H',17)+T(58,126,'H',17)+T(98,88,'C')+B(110,80,140,80,2)+T(154,88,'C')+B(154,68,154,46,1)+T(154,38,'CH₃',17)+B(154,92,154,118,1)+T(154,140,'C')+B(166,124,192,108,2)+T(206,106,'O',19,C_O)+B(166,138,192,152,1)+T(206,160,'O',19,C_O)+B(218,152,244,152,1)+T(268,160,'CH₃',17);return SVG(s,340,180);}
+function mmaPoly(){var s=L(4,80,24,80)+T(34,92,'[',30)+T(70,88,'CH₂')+B(88,80,112,80,1)+T(128,88,'C')+B(128,68,128,46,1)+T(128,38,'CH₃',16)+B(128,92,128,116,1)+T(128,138,'C',18)+B(139,122,162,108,2)+T(175,106,'O',17,C_O)+B(139,136,162,148,1)+T(175,156,'O',17,C_O)+B(187,148,208,148,1)+T(230,156,'CH₃',16)+T(268,92,']',30)+T(283,98,'n',15)+L(238,80,258,80);return SVG(s,340,175);}
+function tfeMono(){var s=T(96,88,'C')+T(190,88,'C')+B(108,80,178,80,2);[[96,'F'],[190,'F']].forEach(function(p){s+=B(p[0],68,p[0],44,1)+T(p[0],36,'F',18,C_F)+B(p[0],92,p[0],116,1)+T(p[0],136,'F',18,C_F);});return SVG(s,300,150);}
+function tfePoly(){var s=L(4,85,24,85)+T(34,97,'[',30);[80,150].forEach(function(x){s+=T(x,93,'C')+B(x,73,x,50,1)+T(x,42,'F',17,C_F)+B(x,97,x,120,1)+T(x,140,'F',17,C_F);});s+=B(94,85,136,85,1)+T(196,97,']',30)+T(211,103,'n',15)+L(168,85,186,85);return SVG(s,300,155);}
+function dieneMono(kind){var xs=[56,116,176,236],s='';for(var i=0;i<4;i++){s+=T(xs[i],88,'C');}s+=B(68,80,104,80,2)+B(128,80,164,80,1)+B(188,80,224,80,2);
+ s+=B(44,66,30,50,1)+T(24,44,'H',16)+B(44,94,30,112,1)+T(24,130,'H',16);
+ if(kind==='butadiene'){s+=B(116,68,116,48,1)+T(116,40,'H',16);}else if(kind==='isoprene'){s+=B(116,68,116,48,1)+T(116,40,'CH₃',16);}else{s+=B(116,68,116,48,1)+T(116,40,'Cl',17,C_CL);}
+ s+=B(176,68,176,48,1)+T(176,40,'H',16)+B(248,66,262,50,1)+T(270,44,'H',16)+B(248,94,262,112,1)+T(270,130,'H',16);return SVG(s,320,145);}
+function dienePoly(kind){var s=L(4,82,22,82)+T(32,94,'[',30)+T(66,90,'CH₂')+B(88,82,106,82,1)+T(122,90,'CH')+B(140,82,158,82,2)+T(176,90,'CH')+B(194,82,214,82,1)+T(238,90,'CH₂')+T(282,94,']',30)+T(297,100,'n',15)+L(258,82,272,82);
+ if(kind==='isoprene'){s+=B(122,70,122,48,1)+T(122,40,'CH₃',16);}else if(kind==='chloroprene'){s+=B(122,70,122,48,1)+T(122,40,'Cl',17,C_CL);}else{s+=B(122,70,122,50,1)+T(122,42,'H',16);}
+ s+=B(176,70,176,50,1)+T(176,42,'H',16);return SVG(s,340,140);}
+function formaldehyde(){var s=T(150,92,'C')+B(138,78,112,58,1)+T(100,54,'H',17)+B(138,100,112,120,1)+T(100,136,'H',17)+B(162,80,196,56,2)+T(210,54,'O',19,C_O);return SVG(s,300,150);}
+function phenol(){var s=phenyl(140,92,34)+B(140,58,140,34,1)+T(140,28,'OH',18,C_O);return SVG(s,300,150);}
+function phenolResin(){var s=phenyl(92,96,32)+phenyl(238,96,32)+B(124,96,148,96,1)+T(165,104,'CH₂',18)+B(182,96,206,96,1)+B(92,64,92,40,1)+T(92,32,'OH',17,C_O)+B(238,64,238,40,1)+T(238,32,'OH',17,C_O);return SVG(s,340,150);}
+function urea(){var s=T(70,90,'H₂N',19,C_N)+B(96,82,124,82,1)+T(140,90,'C')+B(140,70,140,44,2)+T(140,36,'O',19,C_O)+B(156,82,184,82,1)+T(212,90,'NH₂',19,C_N);return SVG(s,300,130);}
+function ureaResin(){var s=L(6,85,26,85)+T(36,97,'[',30)+T(66,93,'NH',19,C_N)+B(84,85,106,85,1)+T(124,93,'CH₂')+B(146,85,168,85,1)+T(188,93,'NH',19,C_N)+B(206,85,230,85,1)+T(246,93,'C')+B(246,73,246,48,2)+T(246,40,'O',18,C_O)+T(282,97,']',30)+T(297,103,'n',15)+L(262,85,274,85);return SVG(s,340,130);}
+function melamine(){var cx=150,cy=88,r=42,s='',pts=[];for(var i=0;i<6;i++){var a=Math.PI/180*(60*i-90),x=cx+r*Math.cos(a),y=cy+r*Math.sin(a);pts.push([x,y]);s+=T(x,y+6,i%2===0?'C':'N',17,i%2===0?'#1a1a1a':C_N);}s+='<polygon points="'+pts.map(function(p){return p[0].toFixed(0)+','+p[1].toFixed(0);}).join(' ')+'" fill="none" stroke="#333" stroke-width="2.6"/>';
+ [[0,-1],[0.87,0.5],[-0.87,0.5]].forEach(function(d){var x=cx+d[0]*r,y=cy+d[1]*r;s+=B(x,y,x+d[0]*26,y+d[1]*26,1)+T(x+d[0]*44,y+d[1]*44+6,'NH₂',16,C_N);});return SVG(s,300,180);}
+function melamineResin(){var s=phenyl(0,0,0);s='';var cx=92,cy=92,r=36,pts=[];for(var i=0;i<6;i++){var a=Math.PI/180*(60*i-90),x=cx+r*Math.cos(a),y=cy+r*Math.sin(a);pts.push([x,y]);s+=T(x,y+6,i%2===0?'C':'N',15,i%2===0?'#1a1a1a':C_N);}s+='<polygon points="'+pts.map(function(p){return p[0].toFixed(0)+','+p[1].toFixed(0);}).join(' ')+'" fill="none" stroke="#333" stroke-width="2.6"/>';s+=B(126,80,150,80,1)+T(168,88,'NH',17,C_N)+B(186,80,208,80,1)+T(226,88,'CH₂',17)+B(246,80,268,80,1)+T(288,88,'NH',17,C_N)+T(160,150,'ホルムアルデヒドで橋かけした網目構造',12,'#555');return SVG(s,340,165);}
+function caprolactam(){var cx=160,cy=92,r=52,pts=[],s='';for(var i=0;i<7;i++){var a=Math.PI/180*(360/7*i-90);pts.push([cx+r*Math.cos(a),cy+r*Math.sin(a)]);}s+='<polygon points="'+pts.map(function(p){return p[0].toFixed(0)+','+p[1].toFixed(0);}).join(' ')+'" fill="none" stroke="#333" stroke-width="2.6"/>';
+ s+=T(pts[0][0],pts[0][1]+6,'NH',16,C_N)+T(pts[1][0]+8,pts[1][1]+6,'C',17)+B(pts[1][0]+16,pts[1][1]-8,pts[1][0]+36,pts[1][1]-24,2)+T(pts[1][0]+48,pts[1][1]-28,'O',17,C_O);
+ [2,3,4,5,6].forEach(function(i){s+=T(pts[i][0],pts[i][1]+5,'CH₂',12);});return SVG(s,320,170);}
+function nylon6Poly(){var s=L(4,85,22,85)+T(32,97,'[',30)+T(58,93,'NH',18,C_N);var x=84;for(var i=0;i<5;i++){s+=B(x,85,x+16,85,1)+T(x+32,93,'CH₂',16);x+=48;}s+=B(x,85,x+16,85,1)+T(x+30,93,'C')+B(x+30,73,x+30,50,2)+T(x+30,42,'O',17,C_O);var bx=x+52;s+=T(bx,97,']',30)+T(bx+15,103,'n',15);return SVG(s,440,130);}
+function adipic(){var s=T(28,90,'OH',17,C_O)+B(48,82,66,82,1)+T(80,90,'C')+B(80,70,80,46,2)+T(80,38,'O',17,C_O);var x=96;for(var i=0;i<4;i++){s+=B(x,82,x+14,82,1)+T(x+30,90,'CH₂',16);x+=46;}s+=B(x,82,x+14,82,1)+T(x+28,90,'C')+B(x+28,70,x+28,46,2)+T(x+28,38,'O',17,C_O)+B(x+42,82,x+60,82,1)+T(x+78,90,'OH',17,C_O);return SVG(s,420,130);}
+function hmda(){var s=T(30,90,'H₂N',18,C_N);var x=56;for(var i=0;i<6;i++){s+=B(x,82,x+14,82,1)+T(x+30,90,'CH₂',15);x+=44;}s+=B(x,82,x+14,82,1)+T(x+32,90,'NH₂',18,C_N);return SVG(s,420,130);}
+function nylon66Poly(){var s=L(2,85,14,85)+T(20,97,'[',28)+T(42,93,'NH',15,C_N);var x=58;for(var i=0;i<6;i++){s+=B(x,85,x+10,85,1)+T(x+22,93,'CH₂',13);x+=34;}s+=B(x,85,x+10,85,1)+T(x+24,93,'NH',15,C_N);x+=38;s+=B(x,85,x+10,85,1)+T(x+22,93,'C',15)+B(x+22,74,x+22,54,2)+T(x+22,46,'O',14,C_O);x+=34;for(var i=0;i<4;i++){s+=B(x,85,x+10,85,1)+T(x+22,93,'CH₂',13);x+=34;}s+=B(x,85,x+10,85,1)+T(x+22,93,'C',15)+B(x+22,74,x+22,54,2)+T(x+22,46,'O',14,C_O);s+=T(x+40,97,']',28)+T(x+53,103,'n',13);return SVG(s,480,130);}
+function terephthalic(){var s=phenyl(170,92,30)+B(140,92,112,92,1)+T(98,100,'C')+B(98,80,98,54,2)+T(98,46,'O',17,C_O)+B(84,92,60,92,1)+T(40,100,'OH',17,C_O)+B(200,92,228,92,1)+T(242,100,'C')+B(242,80,242,54,2)+T(242,46,'O',17,C_O)+B(256,92,280,92,1)+T(300,100,'OH',17,C_O);return SVG(s,340,140);}
+function ethyleneGlycol(){var s=T(36,90,'OH',18,C_O)+B(56,82,78,82,1)+T(100,90,'CH₂')+B(100,70,100,50,1)+T(100,42,'H',15)+B(100,96,100,116,1)+T(100,132,'H',15)+B(122,82,146,82,1)+T(168,90,'CH₂')+B(168,70,168,50,1)+T(168,42,'H',15)+B(168,96,168,116,1)+T(168,132,'H',15)+B(190,82,212,82,1)+T(234,90,'OH',18,C_O);return SVG(s,280,145);}
+function petPoly(){var s=L(4,90,22,90)+T(32,102,'[',30)+T(56,98,'O',18,C_O)+B(68,90,88,90,1)+T(108,98,'CH₂',16)+B(128,90,146,90,1)+T(166,98,'CH₂',16)+B(186,90,204,90,1)+T(218,98,'O',18,C_O)+B(230,90,250,90,1)+T(264,98,'C')+B(264,78,264,54,2)+T(264,46,'O',17,C_O)+B(278,90,296,90,1)+phenyl(322,90,20);return SVG(s,380,140);}
+function lactic(){var s=T(36,90,'CH₃',18)+B(60,82,82,82,1)+T(100,90,'CH')+B(100,96,100,118,1)+T(100,138,'OH',17,C_O)+B(118,82,140,82,1)+T(156,90,'C')+B(156,70,156,46,2)+T(156,38,'O',17,C_O)+B(170,82,192,82,1)+T(212,90,'OH',17,C_O);return SVG(s,280,150);}
+function plaPoly(){var s=L(4,85,22,85)+T(32,97,'[',30)+T(54,93,'O',18,C_O)+B(66,85,86,85,1)+T(104,93,'CH')+B(104,99,104,120,1)+T(104,140,'CH₃',16)+B(122,85,144,85,1)+T(160,93,'C')+B(160,73,160,50,2)+T(160,42,'O',17,C_O)+T(196,97,']',30)+T(211,103,'n',15)+L(178,85,188,85);return SVG(s,300,155);}
+function glucoseRing(cx,cy,scale,beta){var r=34*scale,s='',pts=[[1,0],[0.5,0.87],[-0.5,0.87],[-1,0],[-0.5,-0.87],[0.5,-0.87]];var P=pts.map(function(p){return[cx+p[0]*r,cy+p[1]*r];});s+='<polygon points="'+P.map(function(p){return p[0].toFixed(0)+','+p[1].toFixed(0);}).join(' ')+'" fill="none" stroke="#333" stroke-width="2.4"/>';
+ s+=T(P[0][0],P[0][1]+5,'O',15,C_O)+T(P[1][0],P[1][1]+5,'C',14)+T(P[2][0],P[2][1]+5,'C',14)+T(P[3][0],P[3][1]+5,'C',14)+T(P[4][0],P[4][1]+5,'C',14)+T(P[5][0],P[5][1]+5,'C',14);
+ s+=B(P[4][0],P[4][1]-8,P[4][0]-6,P[4][1]-30,1)+T(P[4][0]-10,P[4][1]-38,'CH₂OH',13,C_O);
+ s+=B(P[1][0]+6,P[1][1]+6,P[1][0]+18,P[1][1]+22,1)+T(P[1][0]+28,P[1][1]+34,'OH',13,C_O);
+ s+=B(P[2][0]-4,P[2][1]+8,P[2][0]-10,P[2][1]+24,1)+T(P[2][0]-14,P[2][1]+38,'OH',13,C_O);
+ var dir=beta?-1:1;s+=B(P[5][0]+8,P[5][1],P[5][0]+24,P[5][1]+dir*16,1)+T(P[5][0]+34,P[5][1]+dir*22,'OH',13,C_O);return s;}
+function glucose(){return SVG(glucoseRing(150,92,1.15,false)+T(150,178,'α-D-グルコース（環状構造）',13,'#555'),320,190);}
+function twoRings(beta){var s=glucoseRing(92,92,0.92,beta)+glucoseRing(248,92,0.92,beta);s+=B(126,80,178,80,1)+T(152,72,'O',16,C_O)+T(170,168,(beta?'β-1,4-グリコシド結合':'α-1,4-グリコシド結合'),13,'#555');return SVG(s,340,180);}
+function sucrose(){var s=glucoseRing(88,88,0.85,false);var cx=252,cy=88,r=30,pts=[];for(var i=0;i<5;i++){var a=Math.PI/180*(72*i-90);pts.push([cx+r*Math.cos(a),cy+r*Math.sin(a)]);}s+='<polygon points="'+pts.map(function(p){return p[0].toFixed(0)+','+p[1].toFixed(0);}).join(' ')+'" fill="none" stroke="#333" stroke-width="2.4"/>'+T(pts[0][0],pts[0][1]+16,'O',14,C_O)+T(170,80,'O',16,C_O)+B(118,84,150,82,1)+B(190,82,224,84,1)+T(170,168,'グルコース＋フルクトース',13,'#555');return SVG(s,340,180);}
+function fructose(){var cx=150,cy=88,r=44,pts=[],s='';for(var i=0;i<5;i++){var a=Math.PI/180*(72*i-90);pts.push([cx+r*Math.cos(a),cy+r*Math.sin(a)]);}s+='<polygon points="'+pts.map(function(p){return p[0].toFixed(0)+','+p[1].toFixed(0);}).join(' ')+'" fill="none" stroke="#333" stroke-width="2.4"/>'+T(pts[0][0],pts[0][1]+18,'O',15,C_O)+T(pts[1][0],pts[1][1]+5,'C',14)+T(pts[2][0],pts[2][1]+5,'C',14)+T(pts[3][0],pts[3][1]+5,'C',14)+T(pts[4][0],pts[4][1]+5,'C',14)+B(pts[4][0]-6,pts[4][1]-8,pts[4][0]-16,pts[4][1]-30,1)+T(pts[4][0]-22,pts[4][1]-38,'CH₂OH',13,C_O)+B(pts[2][0],pts[2][1]+10,pts[2][0],pts[2][1]+30,1)+T(pts[2][0],pts[2][1]+48,'OH',13,C_O)+T(150,168,'フルクトース（五員環）',13,'#555');return SVG(s,300,180);}
+function aminoAcid(){var s=T(34,90,'H₂N',18,C_N)+B(60,82,82,82,1)+T(100,90,'CH')+B(100,96,100,118,1)+T(100,138,'R',17)+B(118,82,140,82,1)+T(156,90,'C')+B(156,70,156,46,2)+T(156,38,'O',17,C_O)+B(170,82,192,82,1)+T(212,90,'OH',17,C_O);return SVG(s,280,150);}
+function proteinPoly(){var s=L(4,85,20,85)+T(28,97,'[',28)+T(50,93,'NH',16,C_N)+B(66,85,84,85,1)+T(100,93,'CH',16)+B(100,97,100,116,1)+T(100,134,'R',15)+B(116,85,134,85,1)+'<rect x="140" y="52" width="86" height="62" fill="none" stroke="#c62828" stroke-width="2" stroke-dasharray="5 4"/>'+T(152,93,'C',16)+B(152,73,152,54,2)+T(152,46,'O',15,C_O)+B(164,85,182,85,1)+T(198,93,'NH',16,C_N)+B(214,85,232,85,1)+T(248,93,'CH',16)+B(248,97,248,116,1)+T(248,134,'R',15)+B(264,85,282,85,1)+T(296,93,'C',16)+B(296,73,296,54,2)+T(296,46,'O',15,C_O)+T(322,97,']',28)+T(335,103,'n',13)+T(183,132,'ペプチド結合',13,'#c62828');return SVG(s,360,145);}
+function silaneMono(){var s=T(160,96,'Si',20,C_SI)+B(146,84,120,62,1)+T(100,58,'CH₃',16)+B(146,102,120,124,1)+T(100,140,'CH₃',16)+B(172,88,204,88,1)+T(224,96,'Cl',18,C_CL)+B(148,88,116,88,1)+T(94,96,'Cl',18,C_CL);return SVG(s,320,160);}
+function siliconePoly(){var s=L(4,85,22,85)+T(32,97,'[',30)+T(62,93,'Si',19,C_SI)+B(62,72,62,50,1)+T(62,42,'CH₃',15)+B(62,96,62,118,1)+T(62,136,'CH₃',15)+B(78,85,104,85,1)+T(120,93,'O',19,C_O)+T(152,97,']',30)+T(167,103,'n',15)+L(134,85,144,85);return SVG(s,300,150);}
+function sbrPoly(){var s=L(2,85,14,85)+T(20,97,'[',26)+T(44,93,'CH₂',14)+B(62,85,78,85,1)+T(92,93,'CH',14)+B(106,85,120,85,2)+T(134,93,'CH',14)+B(148,85,164,85,1)+T(182,93,'CH₂',14)+T(204,97,']',26)+T(216,93,'―',16)+T(228,97,'[',26)+T(252,93,'CH₂',14)+B(270,85,284,85,1)+T(298,93,'CH',14)+B(298,99,298,118,1)+phenyl(298,146,15)+T(330,97,']',26)+T(343,103,'n',13);return SVG(s,370,175);}
+function vinylonPoly(){var s=L(4,80,22,80)+T(32,92,'[',28)+T(60,88,'CH₂',16)+B(80,80,98,80,1)+T(116,88,'CH',16)+B(116,94,116,112,1)+T(116,130,'O',16,C_O)+B(128,124,150,140,1)+T(164,150,'CH₂',15)+B(178,140,200,124,1)+T(212,130,'O',16,C_O)+B(212,112,212,94,1)+T(212,88,'CH',16)+B(196,80,214,80,1)+T(232,88,'CH₂',16)+T(262,92,']',28)+T(275,98,'n',14)+L(250,80,254,80)+T(164,178,'アセタール結合で橋かけ',12,'#555');return SVG(s,320,190);}
+var STRUCT={
+ ethylene:function(){return vinylMono('H');}, propylene:function(){return vinylMono('CH3');}, styrene:function(){return vinylMono('Ph');},
+ vinylchloride:function(){return vinylMono('Cl');}, vinylacetate:function(){return vinylMono('OAc');}, mma:mmaMono, tfe:tfeMono,
+ acrylonitrile:function(){return vinylMono('CN');}, phenol:phenol, formaldehyde:formaldehyde, urea:urea, melamine:melamine,
+ caprolactam:caprolactam, adipic:adipic, hmda:hmda, terephthalic:terephthalic, ethyleneglycol:ethyleneGlycol, lactic:lactic,
+ isoprene:function(){return dieneMono('isoprene');}, butadiene:function(){return dieneMono('butadiene');}, chloroprene:function(){return dieneMono('chloroprene');},
+ silane:silaneMono, glucose:glucose, fructose:fructose, aminoacid:aminoAcid, sucrose:sucrose,
+ pe:function(){return vinylPoly('H');}, pp:function(){return vinylPoly('CH3');}, ps:function(){return vinylPoly('Ph');},
+ pvc:function(){return vinylPoly('Cl');}, pvac:function(){return vinylPoly('OAc');}, pmma:mmaPoly, ptfe:tfePoly,
+ pan:function(){return vinylPoly('CN');}, pva:function(){return vinylPoly('OH');},
+ phenolresin:phenolResin, urearesin:ureaResin, melamineresin:melamineResin, nylon6:nylon6Poly, nylon66:nylon66Poly, pet:petPoly,
+ vinylon:vinylonPoly, pla:plaPoly, nr:function(){return dienePoly('isoprene');}, br:function(){return dienePoly('butadiene');},
+ cr:function(){return dienePoly('chloroprene');}, sbr:sbrPoly, silicone:siliconePoly,
+ amylose:function(){return twoRings(false);}, cellulose:function(){return twoRings(true);}, protein:proteinPoly
+};
+var STAGES=['ビニル系プラスチック','機能性プラスチック','繊維（縮合重合）','ゴム','天然高分子'];
+var W='https://upload.wikimedia.org/wikipedia/commons/';
+function S(id,name,st,type,color,uses,exam,photo,cap,mono,poly){return{id:id,name:name,stage:st,type:type,color:color,uses:uses,exam:exam,photo:photo,cap:cap,mono:mono,poly:poly};}
+var DATA=[
+S('pe','ポリエチレン',0,'付加重合','白色固体','包装フィルム、袋、容器','最も単純な付加重合。モノマーはエチレン。',W+'f/fb/Polyethylene.jpg','ポリエチレンの粒（Wikimedia Commons）',{n:'エチレン',k:'ethylene'},{k:'pe'}),
+S('pp','ポリプロピレン',0,'付加重合','白色固体','容器、繊維、自動車部品','側鎖にメチル基をもつ。モノマーはプロピレン。',W+'c/ce/Polypropylene_Chair_with_stainless_steel_Brazil_Rio_de_Janeiro.JPG','ポリプロピレン製の椅子（Wikimedia Commons）',{n:'プロピレン',k:'propylene'},{k:'pp'}),
+S('ps','ポリスチレン',0,'付加重合','無色固体（発泡体は白色）','発泡スチロール、食品容器','側鎖はベンゼン環（フェニル基）。モノマーはスチレン。',W+'thumb/3/33/Expanded_Polystyrene_%28EPS%29_foam_pellets.jpg/960px-Expanded_Polystyrene_%28EPS%29_foam_pellets.jpg','発泡ポリスチレンの粒（Wikimedia Commons）',{n:'スチレン',k:'styrene'},{k:'ps'}),
+S('pvc','ポリ塩化ビニル',0,'付加重合','白色固体','水道管、合成皮革','Clを含むので燃やすと塩化水素が出る。モノマーは塩化ビニル。',W+'thumb/4/40/1_inch_PVC_Valve_and_pipe-IMG_1061.jpg/960px-1_inch_PVC_Valve_and_pipe-IMG_1061.jpg','塩化ビニル製のパイプ（Wikimedia Commons）',{n:'塩化ビニル',k:'vinylchloride'},{k:'pvc'}),
+S('pvac','ポリ酢酸ビニル',0,'付加重合','無色固体','木工用接着剤、チューインガム','加水分解するとポリビニルアルコールになる。モノマーは酢酸ビニル。',W+'b/b9/Wood_glue.jpg','木工用接着剤（Wikimedia Commons）',{n:'酢酸ビニル',k:'vinylacetate'},{k:'pvac'}),
+S('pmma','ポリメタクリル酸メチル',0,'付加重合','無色透明固体','アクリル板、水槽、コンタクトレンズ','透明度が高い有機ガラス。モノマーはメタクリル酸メチル。',W+'thumb/3/35/Bromine_vial_in_acrylic_cube.jpg/960px-Bromine_vial_in_acrylic_cube.jpg','アクリル樹脂の立方体（Wikimedia Commons）',{n:'メタクリル酸メチル',k:'mma'},{k:'pmma'}),
+S('ptfe','ポリテトラフルオロエチレン',1,'付加重合','白色固体','フライパンのコーティング、耐薬品容器','フッ素樹脂（テフロン）。耐熱性・耐薬品性が非常に高い。',W+'thumb/5/52/Teflon_frying_pan.JPG/960px-Teflon_frying_pan.JPG','フッ素樹脂加工のフライパン（Wikimedia Commons）',{n:'テトラフルオロエチレン',k:'tfe'},{k:'ptfe'}),
+S('pan','ポリアクリロニトリル',1,'付加重合','白色固体','アクリル繊維の原料','側鎖にシアノ基（-CN）をもつ。モノマーはアクリロニトリル。',W+'b/b0/Cotton-acrylic_yarn.jpg','アクリルを含む毛糸（Wikimedia Commons）',{n:'アクリロニトリル',k:'acrylonitrile'},{k:'pan'}),
+S('pva','ポリビニルアルコール',1,'付加重合（後に加水分解）','白色固体','洗濯のり、ビニロンの原料','ポリ酢酸ビニルを加水分解して作る。水に溶ける。',W+'thumb/2/26/Sample_of_Polyvinyl_alcohol.jpg/960px-Sample_of_Polyvinyl_alcohol.jpg','ポリビニルアルコールの試料（Wikimedia Commons）',{n:'酢酸ビニル（重合後に加水分解）',k:'vinylacetate'},{k:'pva'}),
+S('phenolresin','フェノール樹脂',1,'付加縮合','暗褐色固体','電気器具の部品、つまみ（ベークライト）','フェノールとホルムアルデヒドの付加縮合。熱硬化性で網目構造。',W+'9/91/Example_of_phenolic_resin.jpg','フェノール樹脂の製品例（Wikimedia Commons）',{n:'フェノール＋ホルムアルデヒド',pair:['phenol','formaldehyde']},{k:'phenolresin'}),
+S('urearesin','尿素樹脂',1,'付加縮合','白色固体','接着剤、食器、ボタン','尿素とホルムアルデヒドの付加縮合。熱硬化性。',W+'thumb/b/ba/A_selection_of_urea_formaldehyde_objects_at_the_science_museum.JPG/960px-A_selection_of_urea_formaldehyde_objects_at_the_science_museum.JPG','尿素樹脂の製品（Wikimedia Commons）',{n:'尿素＋ホルムアルデヒド',pair:['urea','formaldehyde']},{k:'urearesin'}),
+S('melamineresin','メラミン樹脂',1,'付加縮合','白色固体','食器、化粧板','メラミンとホルムアルデヒドの付加縮合。耐水性が高い熱硬化性樹脂。',W+'thumb/1/11/Melamine_dinnerware.JPG/960px-Melamine_dinnerware.JPG','メラミン樹脂の食器（Wikimedia Commons）',{n:'メラミン＋ホルムアルデヒド',pair:['melamine','formaldehyde']},{k:'melamineresin'}),
+S('nylon6','ナイロン6',2,'開環重合','白色固体','衣料、釣り糸、ブラシ','ε-カプロラクタムの開環重合。アミド結合をもつ。',W+'b/bd/Nylon.jpg','ナイロンの試料（Wikimedia Commons）',{n:'ε-カプロラクタム',k:'caprolactam'},{k:'nylon6'}),
+S('nylon66','ナイロン66',2,'縮合重合','白色固体','衣料、ロープ、ストッキング','アジピン酸とヘキサメチレンジアミンの縮合重合（脱水縮合）。',W+'thumb/3/35/Nylon_Rope.JPG/960px-Nylon_Rope.JPG','ナイロンのロープ（Wikimedia Commons）',{n:'アジピン酸＋ヘキサメチレンジアミン',pair:['adipic','hmda']},{k:'nylon66'}),
+S('pet','PET（ポリエチレンテレフタラート）',2,'縮合重合','無色透明固体','ペットボトル、衣料（ポリエステル）','テレフタル酸とエチレングリコールの縮合重合。エステル結合をもつ。',W+'d/d4/Plastic_bottle.jpg','ペットボトル（Wikimedia Commons）',{n:'テレフタル酸＋エチレングリコール',pair:['terephthalic','ethyleneglycol']},{k:'pet'}),
+S('vinylon','ビニロン',2,'付加重合（後にアセタール化）','白色固体','漁網、ロープ、作業着','ポリビニルアルコールをホルムアルデヒドでアセタール化。日本で発明された合成繊維。',W+'2/21/Nylon_Monofilament_Net.jpg','漁網の例（Wikimedia Commons）',{n:'酢酸ビニル（重合後に加水分解・アセタール化）',k:'vinylacetate'},{k:'vinylon'}),
+S('acrylic','アクリル繊維',2,'付加重合','白色固体','セーター、マフラーなどの衣料','ポリアクリロニトリルを主成分とする繊維。羊毛に似た風合い。',W+'thumb/2/2e/Acrylic_stash_-1_%2812115250915%29.jpg/960px-Acrylic_stash_-1_%2812115250915%29.jpg','アクリルの毛糸（Wikimedia Commons）',{n:'アクリロニトリル',k:'acrylonitrile'},{k:'pan'}),
+S('pla','ポリ乳酸',2,'縮合重合','白色固体','生分解性プラスチック、3Dプリンター材料','乳酸の縮合重合。生分解性がある。',W+'thumb/3/3d/PLA_White_filament.jpg/960px-PLA_White_filament.jpg','ポリ乳酸のフィラメント（Wikimedia Commons）',{n:'乳酸',k:'lactic'},{k:'pla'}),
+S('nr','天然ゴム',3,'付加重合（天然）','淡黄色固体（製品は黒色が多い）','タイヤ、ゴムひも','シス型のポリイソプレン。硫黄で加硫すると弾性が増す。二重結合が残る。',W+'thumb/8/87/Natural_latex_collected.jpg/960px-Natural_latex_collected.jpg','集めた天然ラテックス（Wikimedia Commons）',{n:'イソプレン',k:'isoprene'},{k:'nr'}),
+S('sbr','SBR（スチレン・ブタジエンゴム）',3,'付加重合（共重合）','黒色固体','自動車のタイヤ','ブタジエンとスチレンの共重合でできる代表的な合成ゴム。',W+'thumb/a/ae/Traktorreifen.jpg/960px-Traktorreifen.jpg','ゴム製タイヤ（Wikimedia Commons）',{n:'ブタジエン＋スチレン',pair:['butadiene','styrene']},{k:'sbr'}),
+S('cr','クロロプレンゴム',3,'付加重合','黒色固体','ウェットスーツ、ベルト','クロロプレンの付加重合。耐候性・耐油性に優れる（ネオプレン）。',W+'thumb/7/72/Neoprene.jpg/960px-Neoprene.jpg','クロロプレンゴム（ネオプレン）（Wikimedia Commons）',{n:'クロロプレン',k:'chloroprene'},{k:'cr'}),
+S('br','ブタジエンゴム',3,'付加重合','黒色固体','タイヤ、防振ゴム','1,3-ブタジエンの付加重合（1,4-付加）。二重結合が残る。',W+'9/97/Rubber_tire_with_three_nails_in_it.jpg','ゴム製タイヤ（Wikimedia Commons）',{n:'1,3-ブタジエン',k:'butadiene'},{k:'br'}),
+S('silicone','シリコーンゴム',3,'縮合重合','白色〜半透明固体','キーパッド、医療用チューブ、シール材','ケイ素を含む高分子。繰り返し単位に Si-O 結合をもつ。耐熱性が高い。',W+'6/60/Silicone_rubber_keypad_example_1.jpg','シリコーンゴムのキーパッド（Wikimedia Commons）',{n:'ジクロロジメチルシラン（加水分解後に縮合）',k:'silane'},{k:'silicone'}),
+S('starch','デンプン（アミロース）',4,'縮合重合（天然）','白色固体','食品、のり','α-グルコースがα-1,4結合でつながった天然高分子。ヨウ素デンプン反応で青紫色。',W+'thumb/e/e2/Potato_Starch.JPG/960px-Potato_Starch.JPG','ジャガイモのデンプン（Wikimedia Commons）',{n:'α-グルコース',k:'glucose'},{k:'amylose'}),
+S('cellulose','セルロース',4,'縮合重合（天然）','白色固体','紙、綿、レーヨンの原料','β-グルコースがβ-1,4結合でつながる。植物の細胞壁の主成分。',W+'thumb/6/68/CottonPlant.JPG/960px-CottonPlant.JPG','綿の植物（Wikimedia Commons）',{n:'β-グルコース',k:'glucose'},{k:'cellulose'}),
+S('protein','タンパク質',4,'縮合重合（天然）','白色固体（食品により様々）','酵素、筋肉、毛髪、絹','α-アミノ酸がペプチド結合でつながった天然高分子。',W+'e/e8/Protein-rich_Foods.jpg','タンパク質を多く含む食品（Wikimedia Commons）',{n:'α-アミノ酸',k:'aminoacid'},{k:'protein'}),
+S('silk','絹（フィブロイン）',4,'縮合重合（天然）','白色〜淡黄色固体','絹織物','タンパク質の一種。アミノ酸がペプチド結合でつながる。',W+'thumb/6/61/Indian-dupioni-silk-fabrics.JPG/960px-Indian-dupioni-silk-fabrics.JPG','絹の織物（Wikimedia Commons）',{n:'α-アミノ酸',k:'aminoacid'},{k:'protein'}),
+S('glucose','グルコース',4,'―（単糖）','白色固体','エネルギー源、デンプン・セルロースの単位','六炭糖。環状構造では1位のOHの向きでα型とβ型がある。',W+'thumb/3/33/Glucose_2.jpg/960px-Glucose_2.jpg','グルコースの粉末（Wikimedia Commons）',{n:'グルコース自身が単位',k:'glucose'},{k:'glucose'}),
+S('sucrose','スクロース',4,'縮合（脱水）','白色固体','砂糖（ショ糖）','グルコースとフルクトースが脱水縮合した二糖。還元性を示さない。',W+'thumb/5/57/W%C3%BCrfelzucker_--_2018_--_3564.jpg/960px-W%C3%BCrfelzucker_--_2018_--_3564.jpg','角砂糖（Wikimedia Commons）',{n:'グルコース＋フルクトース',pair:['glucose','fructose']},{k:'sucrose'})
+];
+function structHTML(d){if(!d)return'';if(d.pair){return '<div class="pair"><div>'+STRUCT[d.pair[0]]()+'</div><div class="plus">＋</div><div>'+STRUCT[d.pair[1]]()+'</div></div>';}return STRUCT[d.k]();}
+function monoDesc(s){return s.mono.pair?{pair:s.mono.pair}:{k:s.mono.k};}
+var encStage=0;
+function renderEncStages(){var b=document.getElementById('encStages');b.innerHTML='';STAGES.forEach(function(n,i){var btn=document.createElement('button');btn.textContent='ステージ'+(i+1)+' '+n;if(i===encStage)btn.className='on';btn.onclick=function(){encStage=i;renderEncStages();renderEnc();};b.appendChild(btn);});var all=document.createElement('button');all.textContent='全部';if(encStage===99)all.className='on';all.onclick=function(){encStage=99;renderEncStages();renderEnc();};b.appendChild(all);}
+function renderEnc(){var g=document.getElementById('encGrid');g.innerHTML='';DATA.filter(function(s){return encStage===99||s.stage===encStage;}).forEach(function(s){
+ var d=document.createElement('div');d.className='card';
+ d.innerHTML='<img class="photo" loading="lazy" src="'+s.photo+'" alt="'+s.name+'の写真">'
+ +'<div class="body"><h3>'+s.name+'</h3>'
+ +'<span class="badge">'+s.color+'</span><span class="badge type">'+s.type+'</span>'
+ +'<p><span class="lbl">単量体（原料）：</span>'+s.mono.n+'</p>'
+ +'<div class="structbox"><div class="cap">単量体の構造式</div>'+structHTML(monoDesc(s))+'</div>'
+ +'<div class="structbox"><div class="cap">重合体の構造式（繰り返し単位）</div>'+structHTML(s.poly)+'</div>'
+ +'<p><span class="lbl">用途：</span>'+s.uses+'</p>'
+ +'<p><span class="lbl">試験ポイント：</span>'+s.exam+'</p>'
+ +'<button class="hidebtn">構造式を隠して暗記チェック</button>'
+ +'<div class="credit">写真：'+s.cap+'｜出典：Wikimedia Commons（フリー写真）</div></div>';
+ d.querySelector('.hidebtn').onclick=function(){d.classList.toggle('hidden-struct');this.textContent=d.classList.contains('hidden-struct')?'構造式を見る':'構造式を隠して暗記チェック';};
+ g.appendChild(d);});}
+function showMode(m){document.getElementById('encArea').style.display=m==='enc'?'block':'none';document.getElementById('quizArea').style.display=m==='quiz'?'block':'none';document.getElementById('navEnc').className=m==='enc'?'on':'';document.getElementById('navQuiz').className=m==='quiz'?'on':'';}
+var qs=document.getElementById('qStage');qs.innerHTML='<option value="99">全ステージ</option>'+STAGES.map(function(n,i){return '<option value="'+i+'">ステージ'+(i+1)+' '+n+'</option>';}).join('');
+renderEncStages();renderEnc();
+/* QUIZ */
+var game={on:false,score:0,combo:0,timer:null,fall:null,time:0,cur:null,answered:false};
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function pickDistractors(s,fn,correctHtml){var cand=shuffle(DATA.filter(function(x){return x.id!==s.id&&x.stage===s.stage;})).concat(shuffle(DATA.filter(function(x){return x.id!==s.id&&x.stage!==s.stage;})));var seen={};seen[correctHtml]=1;var out=[];for(var i=0;i<cand.length&&out.length<2;i++){var h=fn(cand[i]);var hh=h.html||h.text;if(seen[hh])continue;seen[hh]=1;out.push(h);}return out;}
+function makeQuestion(){
+ var st=parseInt(document.getElementById('qStage').value,10);
+ var pool=DATA.filter(function(s){return st===99||s.stage===st;});
+ var s=pool[Math.floor(Math.random()*pool.length)];
+ var type=document.getElementById('qType').value;if(type==='mix')type=['A','B','C','D'][Math.floor(Math.random()*4)];
+ var q={s:s,type:type};
+ if(type==='A'){q.prompt=s.name+'の繰り返し単位の構造式は？';q.correct={html:structHTML(s.poly)};q.wrong=pickDistractors(s,function(x){return{html:structHTML(x.poly)};},q.correct.html);}
+ else if(type==='B'){q.prompt=s.name+'の単量体（モノマー）は？';q.correct={html:structHTML(monoDesc(s))};q.wrong=pickDistractors(s,function(x){return{html:structHTML(monoDesc(x))};},q.correct.html);}
+ else if(type==='C'){q.prompt='どの化合物を重合させると'+s.name+'ができる？';q.correct={html:structHTML(monoDesc(s))};q.wrong=pickDistractors(s,function(x){return{html:structHTML(monoDesc(x))};},q.correct.html);}
+ else{q.prompt=s.name+'の重合の種類は？';var types=['付加重合','縮合重合','開環重合','付加縮合'];var main=s.type.indexOf('付加縮合')>=0?'付加縮合':(s.type.indexOf('開環')>=0?'開環重合':(s.type.indexOf('縮合')>=0?'縮合重合':'付加重合'));q.correct={text:main};q.wrong=shuffle(types.filter(function(t){return t!==main;})).slice(0,2).map(function(t){return{text:t};});}
+ return q;}
+function renderQuestion(){
+ var q=makeQuestion();game.cur=q;game.answered=false;
+ var f=document.getElementById('falling');f.style.display='block';f.textContent=q.prompt;
+ var choices=shuffle([q.correct].concat(q.wrong));
+ var c=document.getElementById('choices');c.innerHTML='';
+ choices.forEach(function(ch){var d=document.createElement('div');d.className='choice'+(ch.text?' txt':'');d.innerHTML=ch.text?ch.text:ch.html;d.onclick=function(){answer(ch===q.correct,d);};c.appendChild(d);});
+ startFall();}
+function startFall(){cancelAnimationFrame(game.fall);var f=document.getElementById('falling');var field=document.getElementById('field');var start=null;var dur=6500;var maxTop=field.clientHeight-90;
+ function step(ts){if(!game.on||game.answered)return;if(!start)start=ts;var p=(ts-start)/dur;if(p>=1){f.style.top=maxTop+'px';miss();return;}f.style.top=(p*maxTop)+'px';game.fall=requestAnimationFrame(step);}game.fall=requestAnimationFrame(step);}
+function upd(){document.getElementById('score').textContent=game.score;document.getElementById('combo').textContent=game.combo;var best=parseInt(localStorage.getItem('polymerBest')||'0',10);document.getElementById('best').textContent=best;}
+function answer(ok,el){if(!game.on||game.answered)return;game.answered=true;cancelAnimationFrame(game.fall);
+ if(ok){game.combo++;game.score+=100+(game.combo-1)*10;el.classList.add('good');document.getElementById('msg').textContent='正解！ +'+(100+(game.combo-1)*10)+'点';}
+ else{game.score-=50;game.combo=0;el.classList.add('bad');document.getElementById('msg').textContent='ちがうよ。50点マイナス、コンボ0に戻るよ。';}
+ saveBest();upd();setTimeout(function(){if(game.on)renderQuestion();},700);}
+function miss(){if(game.answered)return;game.answered=true;game.score-=50;game.combo=0;document.getElementById('msg').textContent='落ちちゃった。50点マイナス、コンボ0に戻るよ。';saveBest();upd();setTimeout(function(){if(game.on)renderQuestion();},700);}
+function saveBest(){var best=parseInt(localStorage.getItem('polymerBest')||'0',10);if(game.score>best)localStorage.setItem('polymerBest',String(game.score));}
+function startGame(){game.on=true;game.score=0;game.combo=0;upd();clearInterval(game.timer);
+ var t=parseInt(document.getElementById('qTime').value,10);
+ if(t>0){game.time=t;document.getElementById('timeLeft').textContent=t;game.timer=setInterval(function(){game.time--;document.getElementById('timeLeft').textContent=Math.max(0,game.time);if(game.time<=0){clearInterval(game.timer);game.on=false;cancelAnimationFrame(game.fall);document.getElementById('msg').textContent='時間切れ！最終スコアは'+game.score+'点だよ。';document.getElementById('falling').style.display='none';document.getElementById('choices').innerHTML='';saveBest();upd();}},1000);}
+ else document.getElementById('timeLeft').textContent='―';
+ document.getElementById('msg').textContent='スタート！1問ずつ落ちてくるよ。';
+ renderQuestion();}
+upd();
+</script>
+</body>
+</html>
